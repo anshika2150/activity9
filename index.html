@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Homes Realty | Property Listings</title>
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --primary-color: #0077B6; /* Deep Ocean Blue */
+            --secondary-color: #00B4D8; /* Sky Blue */
+            --accent-color: #48CAE4;    /* Light Accent */
+            --text-dark: #222;
+            --text-light: #f4f4f4;
+            --bg-light: #f9f9f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body { line-height: 1.6; color: var(--text-dark); background-color: white; }
+        a { text-decoration: none; color: var(--primary-color); transition: color 0.3s; }
+        a:hover { color: var(--secondary-color); }
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; }
+        section { padding: 60px 0; }
+        h2 { font-size: 2.5rem; color: var(--primary-color); text-align: center; margin-bottom: 40px; }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: var(--primary-color);
+            color: var(--text-light);
+            padding: 15px 0;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: bold; }
+        .nav-links { display: flex; gap: 25px; }
+        .nav-links a { color: var(--text-light); font-weight: 500; }
+        .nav-links a:hover { color: var(--accent-color); }
+
+        /* --- Hero/Search Section --- */
+        #hero {
+            background: url('https://picsum.photos/1200/400?random=10') no-repeat center center/cover;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5); /* Dark overlay */
+        }
+        #hero > * { z-index: 1; }
+        #hero h1 { font-size: 3rem; margin-bottom: 10px; }
+        #hero p { font-size: 1.2rem; }
+
+        /* --- Search & Filter Bar --- */
+        #filters {
+            background: var(--bg-light);
+            padding: 20px 0;
+        }
+        .filter-controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap; /* Allows wrapping on mobile */
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+        .filter-controls label { font-weight: 600; margin-bottom: 5px; color: var(--text-dark); }
+        .filter-controls select, .filter-controls input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .filter-controls button {
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: auto; /* Aligns button with inputs */
+        }
+        .filter-controls button:hover { background: var(--secondary-color); }
+
+        /* --- Property Listings Grid --- */
+        #listings { background-color: white; }
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .property-card {
+            background: var(--bg-light);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .property-card:hover { transform: translateY(-5px); }
+
+        .property-card img {
+            height: 220px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .card-content { padding: 15px; }
+        .card-content h3 { font-size: 1.5rem; margin-bottom: 5px; color: var(--primary-color); }
+        .card-content .location { color: var(--text-gray); font-size: 0.9rem; margin-bottom: 15px; }
+        .card-content .details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        .card-content .price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: right;
+        }
+
+        /* Class to hide properties when filtered */
+        .hide { display: none; }
+
+        /* --- Inquiry Form Section --- */
+        #inquiry { background-color: var(--accent-color); color: var(--text-dark); }
+        #inquiry h2 { color: var(--text-dark); }
+        .inquiry-form {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--primary-color); }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover { background: var(--secondary-color); }
+        #message-area { text-align: center; margin-top: 20px; font-weight: bold; color: green; }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--text-dark);
+            color: var(--text-light);
+            text-align: center;
+            padding: 20px 0;
+            font-size: 0.9rem;
+        }
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .logo { font-size: 1.5rem; }
+            .nav-links { gap: 15px; }
+            #hero h1 { font-size: 2.5rem; }
+            .filter-controls { flex-direction: column; }
+            .filter-controls button { margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Prime Homes Realty</div>
+                <div class="nav-links">
+                    <a href="#listings">Properties</a>
+                    <a href="#inquiry">Contact</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero">
+        <h1>Find Your Dream Home</h1>
+        <p>Over 5,000 properties available nationwide.</p>
+    </section>
+
+    <!-- Filter/Search Controls -->
+    <section id="filters">
+        <div class="container filter-controls">
+            <div class="filter-group">
+                <label for="property-type">Property Type</label>
+                <select id="property-type">
+                    <option value="all">All Types</option>
+                    <option value="house">House</option>
+                    <option value="condo">Condo</option>
+                    <option value="land">Land</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="min-price">Min Price</label>
+                <input type="number" id="min-price" placeholder="e.g., 100000">
+            </div>
+            <div class="filter-group">
+                <label for="max-price">Max Price</label>
+                <input type="number" id="max-price" placeholder="e.g., 500000">
+            </div>
+            <button onclick="applyFilters()">Search Properties</button>
+        </div>
+    </section>
+
+    <!-- Property Listings -->
+    <section id="listings">
+        <h2 class="container">Featured Listings</h2>
+        <div class="container property-grid" id="property-list">
+            
+            <!-- Property Card 1: House -->
+            <article class="property-card" data-type="house" data-price="450000">
+                <!-- Placeholder Image (random photo 200) -->
+                <img src="https://picsum.photos/450/220?random=200" alt="Modern family home">
+                <div class="card-content">
+                    <h3>Modern Family Home</h3>
+                    <p class="location">123 Oak St, Suburbia, CA</p>
+                    <div class="details">
+                        <span>Beds: 4</span>
+                        <span>Baths: 3</span>
+                        <span>Sq Ft: 2,500</span>
+                    </div>
+                    <p class="price">$450,000</p>
+                </div>
+            </article>
+
+            <!-- Property Card 2: Condo -->
+            <article class="property-card" data-type="condo" data-price="210000">
+                <!-- Placeholder Image (random photo 201) -->
+                <img src="https://picsum.photos/450/220?random=201" alt="Downtown condo building">
+                <div class="card-content">
+                    <h3>Downtown Penthouse Condo</h3>
+                    <p class="location">456 City Ave, Metro, NY</p>
+                    <div class="details">
+                        <span>Beds: 2</span>
+                        <span>Baths: 2</span>
+                        <span>Sq Ft: 1,200</span>
+                    </div>
+                    <p class="price">$210,000</p>
+                </div>
+            </article>
+
+            <!-- Property Card 3: Land -->
+            <article class="property-card" data-type="land" data-price="85000">
+                <!-- Placeholder Image (random photo 202) -->
+                <img src="https://picsum.photos/450/220?random=202" alt="Large undeveloped land">
+                <div class="card-content">
+                    <h3>Riverside Development Land</h3>
+                    <p class="location">789 Green Rd, Rural, TX</p>
+                    <div class="details">
+                        <span>Lot Size: 5 Acres</span>
+                        <span>Zoning: Residential</span>
+                    </div>
+                    <p class="price">$85,000</p>
+                </div>
+            </article>
+
+            <!-- Property Card 4: House -->
+            <article class="property-card" data-type="house" data-price="625000">
+                <!-- Placeholder Image (random photo 203) -->
+                <img src="https://picsum.photos/450/220?random=203" alt="Luxury lakeside villa">
+                <div class="card-content">
+                    <h3>Luxury Lakeside Villa</h3>
+                    <p class="location">10 Lake View, Northwood, WA</p>
+                    <div class="details">
+                        <span>Beds: 5</span>
+                        <span>Baths: 4.5</span>
+                        <span>Sq Ft: 4,100</span>
+                    </div>
+                    <p class="price">$625,000</p>
+                </div>
+            </article>
+
+            <!-- Property Card 5: Condo -->
+            <article class="property-card" data-type="condo" data-price="150000">
+                <!-- Placeholder Image (random photo 204) -->
+                <img src="https://picsum.photos/450/220?random=204" alt="Studio apartment">
+                <div class="card-content">
+                    <h3>Cozy Studio Apartment</h3>
+                    <p class="location">22B Urban Block, City, IL</p>
+                    <div class="details">
+                        <span>Beds: 1</span>
+                        <span>Baths: 1</span>
+                        <span>Sq Ft: 750</span>
+                    </div>
+                    <p class="price">$150,000</p>
+                </div>
+            </article>
+            
+            <!-- Property Card 6: Land -->
+            <article class="property-card" data-type="land" data-price="120000">
+                <!-- Placeholder Image (random photo 205) -->
+                <img src="https://picsum.photos/450/220?random=205" alt="Hillside plot">
+                <div class="card-content">
+                    <h3>Hillside View Plot</h3>
+                    <p class="location">33 Sunrise Trail, East Valley, AZ</p>
+                    <div class="details">
+                        <span>Lot Size: 2 Acres</span>
+                        <span>Zoning: Commercial</span>
+                    </div>
+                    <p class="price">$120,000</p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Inquiry Form Section -->
+    <section id="inquiry">
+        <div class="container">
+            <h2>Schedule a Private Showing</h2>
+            <form class="inquiry-form" id="inquiryForm">
+                <div class="form-group">
+                    <label for="buyer-name">Your Full Name</label>
+                    <input type="text" id="buyer-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="buyer-email">Email Address</label>
+                    <input type="email" id="buyer-email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="interest-property">Property of Interest (Address)</label>
+                    <input type="text" id="interest-property" class="form-control" placeholder="e.g., 123 Oak St, Suburbia, CA" required>
+                </div>
+                <div class="form-group">
+                    <label for="preferred-date">Preferred Showing Date</label>
+                    <input type="date" id="preferred-date" class="form-control">
+                </div>
+                <button type="submit" class="submit-btn">Send Inquiry</button>
+                <p id="message-area"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Prime Homes Realty &copy; 2023. Equal Housing Opportunity.</p>
+        </div>
+    </footer>
+
+    <!-- Basic JavaScript for Filtering and Form Handling -->
+    <script>
+        // --- PROPERTY FILTERING LOGIC ---
+        function applyFilters() {
+            const selectedType = document.getElementById('property-type').value;
+            const minPrice = parseInt(document.getElementById('min-price').value) || 0;
+            const maxPrice = parseInt(document.getElementById('max-price').value) || Infinity;
+            
+            const properties = document.querySelectorAll('.property-card');
+            
+            properties.forEach(property => {
+                const propertyType = property.getAttribute('data-type');
+                const propertyPrice = parseInt(property.getAttribute('data-price'));
+                
+                let matchesType = (selectedType === 'all' || propertyType === selectedType);
+                let matchesPrice = (propertyPrice >= minPrice && propertyPrice <= maxPrice);
+                
+                if (matchesType && matchesPrice) {
+                    property.classList.remove('hide');
+                } else {
+                    property.classList.add('hide');
+                }
+            });
+        }
+        
+        // --- INQUIRY FORM SUBMISSION LOGIC ---
+        document.getElementById('inquiryForm').addEventListener('submit', function(event) {
+            // Prevent actual form submission to a server
+            event.preventDefault();
+
+            const name = document.getElementById('buyer-name').value;
+            const property = document.getElementById('interest-property').value;
+            const messageArea = document.getElementById('message-area');
+
+            // Display confirmation message to the user
+            messageArea.textContent = `Thank you, ${name}! Your inquiry about "${property}" has been received. We will contact you via email shortly.`;
+
+            // Clear the form fields after successful 'submission'
+            this.reset();
+            
+            // Optionally clear the message after a few seconds
+            setTimeout(() => {
+                messageArea.textContent = '';
+            }, 6000);
+        });
+
+        // Initialize filters on load to ensure all properties are visible initially
+        window.onload = applyFilters;
+    </script>
+</body>
+</html>
